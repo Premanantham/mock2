@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Members &amp; Roles — CookbookCloud</title>
+  <meta name="description" content="Manage family members, roles, invitations, and recipe permissions on CookbookCloud.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2512D'/%3E%3Cpath d='M9 11.5C9 10.7 9.7 10 10.5 10H14c1.1 0 2 .9 2 2v10.5c0-.8-.7-1.5-1.5-1.5H10.5c-.8 0-1.5-.7-1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M23 11.5c0-.8-.7-1.5-1.5-1.5H18c-1.1 0-2 .9-2 2v10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5-.7 1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 8.5a3 3 0 0 1 5.6-1.1A2.2 2.2 0 0 1 20.5 9' fill='none' stroke='%23FAF7F2' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-body">
+  <!-- Toast notification (supports optional Undo button) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" id="toast-icon" aria-hidden="true"></span>
+    <span class="toast-message" id="toast-message"></span>
+    <button type="button" id="toast-action" class="toast-action" hidden></button>
+    <button type="button" class="toast-close" id="toast-close" aria-label="Dismiss notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Shared App Header -->
+  <header class="home-header">
+    <div class="home-header-inner">
+      <div class="header-left">
+        <a href="home.html" class="brand-lockup brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <path d="M7.5 13c0-1.1.9-2 2-2H13.5c1.4 0 2.5 1.1 2.5 2.5v11.5c0-1.1-.9-2-2-2H9.5c-1.1 0-2-.9-2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24.5 13c0-1.1-.9-2-2-2H18.5c-1.4 0-2.5 1.1-2.5 2.5v11.5c0-1.1.9-2 2-2h4.5c1.1 0 2-.9 2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M11 8.8a4.2 4.2 0 0 1 7.6-1.7 3 3 0 0 1 3.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark brand-wordmark--dark">CookbookCloud</span>
+        </a>
+
+        <nav class="app-nav" aria-label="Workspace navigation">
+          <a href="home.html" class="app-nav-link">Kitchen Home</a>
+          <a href="family.html" class="app-nav-link is-active" aria-current="page">Family Members</a>
+        </nav>
+      </div>
+
+      <div id="home-user-bar" class="home-user-bar" hidden>
+        <div class="avatar-preview avatar-preview--sm" aria-hidden="true">
+          <span id="nav-avatar-initials" class="avatar-initials">CC</span>
+          <img id="nav-avatar-image" class="avatar-image" alt="Signed-in user avatar" hidden>
+        </div>
+        <div class="nav-user-meta">
+          <span id="nav-user-name" class="nav-user-name"></span>
+          <span id="nav-family-name" class="nav-family-name"></span>
+        </div>
+        <button type="button" id="sign-out-btn" class="btn-secondary btn-sm">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <!-- Authenticated Family Management View -->
+    <section id="family-view" class="family-container view-section" aria-labelledby="family-heading" hidden>
+      <!-- Top Heading & Invite CTA -->
+      <div class="family-page-header">
+        <div class="family-heading-group">
+          <p class="section-eyebrow" id="family-shelf-eyebrow">Family Shelf</p>
+          <h1 id="family-heading" class="home-title">Family members &amp; roles</h1>
+          <p class="home-subtitle">Invite relatives, assign household roles, and customize who can edit, organize, or manage recipes.</p>
+        </div>
+        <div class="family-header-actions">
+          <button type="button" id="invite-member-btn" class="btn-primary btn-auto">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
+            </svg>
+            <span>Invite relative</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Read-only notice if current user lacks manageMembers -->
+      <div id="readonly-banner" class="info-banner" role="status" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span id="readonly-banner-text">You are viewing the family roster in read-only mode. Only administrators can assign roles, edit permissions, or remove members.</span>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="stat-strip" aria-label="Family roster summary">
+        <div class="stat-card">
+          <span class="stat-label">Active members</span>
+          <strong id="stat-active" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Administrators</span>
+          <strong id="stat-admins" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending invites</span>
+          <strong id="stat-pending" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Custom permissions</span>
+          <strong id="stat-custom" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <!-- Role Legend Cards -->
+      <details class="roles-guide" open>
+        <summary class="roles-guide-summary">
+          <span>Role guide — default access presets</span>
+          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </summary>
+        <div id="role-guide-grid" class="role-guide-grid"></div>
+      </details>
+
+      <!-- Toolbar: Filters & Search -->
+      <div class="roster-card">
+        <div class="roster-toolbar">
+          <div id="role-filter-group" class="filter-pills" role="group" aria-label="Filter members by role or status">
+            <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-filter="admin" aria-pressed="false">Admin</button>
+            <button type="button" class="filter-pill" data-filter="parent" aria-pressed="false">Parent</button>
+            <button type="button" class="filter-pill" data-filter="grandparent" aria-pressed="false">Grandparent</button>
+            <button type="button" class="filter-pill" data-filter="member" aria-pressed="false">Member</button>
+            <button type="button" class="filter-pill" data-filter="pending" aria-pressed="false">Pending</button>
+          </div>
+
+          <div class="search-field">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="member-search"
+              type="search"
+              class="search-input"
+              placeholder="Search name or email…"
+              aria-label="Search family members by name or email"
+            >
+          </div>
+        </div>
+
+        <!-- Column Headers (desktop) -->
+        <div class="roster-head" aria-hidden="true">
+          <span>Member</span>
+          <span>Role</span>
+          <span>Permissions</span>
+          <span class="roster-head-actions">Actions</span>
+        </div>
+
+        <!-- Dynamic Member Rows -->
+        <div id="members-list" class="members-list" role="list"></div>
+
+        <!-- Empty Search/Filter State -->
+        <div id="empty-roster" class="empty-state" hidden>
+          <p class="empty-state-title">No matching relatives found</p>
+          <p class="empty-state-text">Try adjusting your search or role filter.</p>
+          <button type="button" id="clear-filters-btn" class="btn-secondary btn-sm">Reset filters</button>
+        </div>
+      </div>
+
+      <div class="family-footer-bar">
+        <p class="privacy-note">Local demo — roster changes and invitations are saved in this browser for your family shelf.</p>
+        <button type="button" id="reset-demo-btn" class="inline-link link-subtle">Reset sample roster</button>
+      </div>
+    </section>
+
+    <!-- Signed-out fallback -->
+    <section id="signed-out-view" class="form-container signed-out-card view-section" aria-labelledby="signed-out-heading" hidden>
+      <div class="success-badge success-badge--neutral" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <p class="section-eyebrow">Session Needed</p>
+      <h1 id="signed-out-heading" class="form-title">Sign in to manage family roles</h1>
+      <p class="form-subtitle">No active CookbookCloud session was found in this browser.</p>
+      <div class="success-actions">
+        <a href="login.html" class="btn-primary btn-link">Go to sign in</a>
+        <a href="index.html" class="btn-secondary btn-link">Create a family account</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Invite Relative Modal -->
+  <div id="invite-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="section-eyebrow">Send Invitation</p>
+          <h2 id="invite-modal-title" class="modal-title">Invite a relative</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="invite-modal" aria-label="Close invite dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="invite-form" class="modal-body reg-form" novalidate>
+        <div class="field-group">
+          <label for="invite-name" class="field-label">Full name <span class="req-mark" aria-hidden="true">*</span></label>
+          <input
+            id="invite-name"
+            type="text"
+            class="field-input"
+            maxlength="80"
+            placeholder="e.g., Sofia Morales"
+            aria-required="true"
+            aria-describedby="invite-name-error"
+          >
+          <p id="invite-name-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-group">
+          <label for="invite-email" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+          <input
+            id="invite-email"
+            type="email"
+            class="field-input"
+            inputmode="email"
+            maxlength="120"
+            placeholder="sofia@example.com"
+            aria-required="true"
+            aria-describedby="invite-email-error"
+          >
+          <p id="invite-email-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-group">
+          <label for="invite-role" class="field-label">Assign role <span class="req-mark" aria-hidden="true">*</span></label>
+          <select id="invite-role" class="field-input field-select" aria-describedby="invite-role-hint">
+            <option value="member" selected>Member — Family contributor</option>
+            <option value="grandparent">Grandparent — Heirloom keeper</option>
+            <option value="parent">Parent — Kitchen organizer</option>
+            <option value="admin">Admin — Full shelf administrator</option>
+          </select>
+          <p id="invite-role-hint" class="field-hint"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="invite-note" class="field-label">Personal note</label>
+            <span class="optional-tag">Optional</span>
+          </div>
+          <textarea
+            id="invite-note"
+            class="field-input field-textarea"
+            rows="2"
+            maxlength="240"
+            placeholder="Come add your favorite Sunday dish to our shelf!"
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="invite-modal">Cancel</button>
+          <button type="submit" id="invite-submit-btn" class="btn-primary btn-auto">Send invitation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Permissions Modal -->
+  <div id="permissions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="perm-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <div class="perm-member-head">
+          <div class="avatar-preview avatar-preview--sm" aria-hidden="true">
+            <span id="perm-avatar-initials" class="avatar-initials">CC</span>
+          </div>
+          <div>
+            <h2 id="perm-modal-title" class="modal-title">Edit permissions</h2>
+            <p id="perm-member-email" class="perm-member-sub"></p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="permissions-modal" aria-label="Close permissions dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="permissions-form" class="modal-body" novalidate>
+        <div class="perm-role-row">
+          <div class="field-group perm-role-field">
+            <label for="perm-role-select" class="field-label">Assigned role</label>
+            <select id="perm-role-select" class="field-input field-select">
+              <option value="admin">Admin</option>
+              <option value="parent">Parent</option>
+              <option value="grandparent">Grandparent</option>
+              <option value="member">Member</option>
+            </select>
+          </div>
+          <div class="perm-preset-actions">
+            <span id="perm-custom-badge" class="custom-badge" hidden>Custom overrides</span>
+            <button type="button" id="perm-reset-defaults-btn" class="btn-secondary btn-sm">Reset to role defaults</button>
+          </div>
+        </div>
+
+        <p id="perm-lock-notice" class="perm-lock-notice" hidden></p>
+
+        <div id="perm-toggle-list" class="perm-list" role="group" aria-label="Member permissions"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="permissions-modal">Cancel</button>
+          <button type="submit" id="perm-save-btn" class="btn-primary btn-auto">Save permissions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Remove Member Confirmation Modal -->
+  <div id="remove-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="remove-modal-title" hidden>
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <div>
+          <p class="section-eyebrow section-eyebrow--danger">Confirm Removal</p>
+          <h2 id="remove-modal-title" class="modal-title">Remove member?</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="remove-modal" aria-label="Close confirmation dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="remove-modal-message" class="remove-message"></p>
+        <p class="field-hint">Recipes they previously added will remain safely on your family shelf.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="remove-modal">Cancel</button>
+        <button type="button" id="confirm-remove-btn" class="btn-danger btn-auto">Remove member</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="family.js"></script>
+</body>
+</html>

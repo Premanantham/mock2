@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — CookbookCloud</title>
+  <meta name="description" content="Sign in to CookbookCloud to access your shared family recipe shelf.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2512D'/%3E%3Cpath d='M9 11.5C9 10.7 9.7 10 10.5 10H14c1.1 0 2 .9 2 2v10.5c0-.8-.7-1.5-1.5-1.5H10.5c-.8 0-1.5-.7-1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M23 11.5c0-.8-.7-1.5-1.5-1.5H18c-1.1 0-2 .9-2 2v10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5-.7 1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 8.5a3 3 0 0 1 5.6-1.1A2.2 2.2 0 0 1 20.5 9' fill='none' stroke='%23FAF7F2' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" id="toast-icon" aria-hidden="true"></span>
+    <span class="toast-message" id="toast-message"></span>
+    <button type="button" class="toast-close" id="toast-close" aria-label="Dismiss notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="page-shell">
+    <!-- Desktop Editorial Brand Panel -->
+    <aside class="hero-panel" aria-label="About CookbookCloud">
+      <img
+        src="assets/kitchen-hero.jpg"
+        alt=""
+        class="hero-image"
+        loading="eager"
+        decoding="async"
+      >
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <a href="login.html" class="brand-lockup brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+              <path d="M7.5 13c0-1.1.9-2 2-2H13.5c1.4 0 2.5 1.1 2.5 2.5v11.5c0-1.1-.9-2-2-2H9.5c-1.1 0-2-.9-2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24.5 13c0-1.1-.9-2-2-2H18.5c-1.4 0-2.5 1.1-2.5 2.5v11.5c0-1.1.9-2 2-2h4.5c1.1 0 2-.9 2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M11 8.8a4.2 4.2 0 0 1 7.6-1.7 3 3 0 0 1 3.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark">CookbookCloud</span>
+        </a>
+
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Welcome Back</p>
+          <h1 class="hero-title">Pick up right where dinner left off.</h1>
+          <p class="hero-description">
+            Sign in to revisit your family’s heirloom recipe cards, kitchen notes, and Sunday favorites from any device.
+          </p>
+
+          <ul class="hero-features" aria-label="CookbookCloud highlights">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+              </svg>
+              <span>Private family vaults</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.5-3.5L7 21"/>
+              </svg>
+              <span>Photo recipe cards</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              </svg>
+              <span>Synced everywhere</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Auth Workspace -->
+    <section class="form-panel" aria-labelledby="login-heading">
+      <!-- Compact Mobile Banner -->
+      <header class="mobile-banner">
+        <img src="assets/kitchen-hero.jpg" alt="" class="mobile-banner-img" decoding="async">
+        <div class="mobile-banner-scrim" aria-hidden="true"></div>
+        <div class="mobile-banner-content">
+          <div class="brand-lockup brand-lockup--compact">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+                <path d="M7.5 13c0-1.1.9-2 2-2H13.5c1.4 0 2.5 1.1 2.5 2.5v11.5c0-1.1-.9-2-2-2H9.5c-1.1 0-2-.9-2-2V13Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+                <path d="M24.5 13c0-1.1-.9-2-2-2H18.5c-1.4 0-2.5 1.1-2.5 2.5v11.5c0-1.1.9-2 2-2h4.5c1.1 0 2-.9 2-2V13Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+                <path d="M11 8.8a4.2 4.2 0 0 1 7.6-1.7 3 3 0 0 1 3.7 1.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="brand-wordmark">CookbookCloud</span>
+          </div>
+          <p class="mobile-banner-tagline">Sign in to your shared family shelf.</p>
+        </div>
+      </header>
+
+      <div class="form-container form-container--login">
+        <!-- Sign In View -->
+        <div id="login-view" class="view-section">
+          <div class="form-header">
+            <p class="section-eyebrow">Family Kitchen</p>
+            <h2 id="login-heading" class="form-title">Sign in to your account</h2>
+            <p class="form-subtitle">Enter your email and password to open your cookbook shelf.</p>
+          </div>
+
+          <div id="login-alert" class="error-summary" role="alert" aria-live="assertive" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4M12 16h.01"/>
+            </svg>
+            <div class="alert-copy">
+              <p id="login-alert-text" class="alert-text"></p>
+              <button type="button" id="alert-forgot-btn" class="alert-action" hidden>Reset your password instead</button>
+            </div>
+          </div>
+
+          <form id="login-form" class="reg-form" novalidate>
+            <!-- Email -->
+            <div class="field-group">
+              <label for="login-email" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                class="field-input"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="120"
+                placeholder="elena@cookbookcloud.demo"
+                aria-required="true"
+                aria-describedby="login-email-error"
+              >
+              <p id="login-email-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <!-- Password -->
+            <div class="field-group">
+              <label for="login-password" class="field-label">Password <span class="req-mark" aria-hidden="true">*</span></label>
+              <div class="password-wrapper">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  class="field-input field-input--password"
+                  autocomplete="current-password"
+                  maxlength="128"
+                  placeholder="Enter your password"
+                  aria-required="true"
+                  aria-describedby="login-caps login-password-error"
+                >
+                <button
+                  type="button"
+                  id="toggle-login-password"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  aria-controls="login-password"
+                >
+                  <svg class="icon-eye" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="icon-eye-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                    <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                    <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                    <path d="m2 2 20 20"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="login-caps" class="caps-warning" hidden>Caps Lock is on</p>
+              <p id="login-password-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <!-- Remember me & Forgot password -->
+            <div class="auth-options">
+              <label class="checkbox-label" for="remember-me">
+                <input id="remember-me" name="rememberMe" type="checkbox" class="checkbox-input">
+                <span class="checkbox-box" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+                <span>Remember me</span>
+              </label>
+
+              <button type="button" id="forgot-password-btn" class="inline-link link-subtle">Forgot password?</button>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" id="login-submit-btn" class="btn-primary">
+              <span class="btn-spinner" id="login-spinner" aria-hidden="true" hidden></span>
+              <span id="login-submit-label">Sign in to CookbookCloud</span>
+            </button>
+          </form>
+
+          <!-- Compact Demo Helper -->
+          <div class="demo-callout" aria-label="Demo login credentials">
+            <div class="demo-callout-copy">
+              <p class="demo-callout-title">Demo account</p>
+              <p class="demo-callout-creds">
+                <code>elena@cookbookcloud.demo</code> · <code>Kitchen!2026</code>
+              </p>
+            </div>
+            <button type="button" id="fill-demo-btn" class="btn-secondary btn-sm">Fill demo</button>
+          </div>
+
+          <footer class="form-footer">
+            <p class="signin-prompt">
+              New to CookbookCloud?
+              <a href="index.html" class="inline-link">Create a family account</a>
+            </p>
+            <p class="privacy-note">Local demo — accounts stay in your browser using hashed passwords.</p>
+          </footer>
+        </div>
+
+        <!-- Forgot Password View -->
+        <div id="forgot-view" class="view-section" tabindex="-1" role="region" aria-labelledby="forgot-heading" hidden>
+          <button type="button" id="back-to-login-top" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Back to sign in</span>
+          </button>
+
+          <div class="form-header">
+            <p class="section-eyebrow">Password Recovery</p>
+            <h2 id="forgot-heading" class="form-title">Reset your password</h2>
+            <p class="form-subtitle">Enter the email address for your family account and we’ll prepare a reset link.</p>
+          </div>
+
+          <form id="forgot-form" class="reg-form" novalidate>
+            <div class="field-group">
+              <label for="forgot-email" class="field-label">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+              <input
+                id="forgot-email"
+                name="resetEmail"
+                type="email"
+                class="field-input"
+                autocomplete="email"
+                inputmode="email"
+                maxlength="120"
+                placeholder="you@example.com"
+                aria-required="true"
+                aria-describedby="forgot-email-error"
+              >
+              <p id="forgot-email-error" class="field-error" role="alert" hidden></p>
+            </div>
+
+            <button type="submit" id="forgot-submit-btn" class="btn-primary">
+              <span class="btn-spinner" id="forgot-spinner" aria-hidden="true" hidden></span>
+              <span id="forgot-submit-label">Send reset link</span>
+            </button>
+          </form>
+
+          <p class="privacy-note forgot-note">Local demo — no real email is sent from your browser.</p>
+        </div>
+
+        <!-- Forgot Password Sent Confirmation -->
+        <div id="forgot-sent-view" class="view-section success-view" tabindex="-1" role="region" aria-labelledby="forgot-sent-heading" hidden>
+          <div class="success-badge" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </div>
+
+          <p class="section-eyebrow section-eyebrow--success">Check Your Inbox</p>
+          <h2 id="forgot-sent-heading" class="form-title">Reset link ready</h2>
+          <p class="form-subtitle">
+            If an account matches <strong id="forgot-sent-email"></strong>, we’ve sent instructions to reset your password.
+          </p>
+
+          <div class="info-box">
+            <p>Since this is a local frontend demo, no real email was sent. You can return to sign in or try the demo credentials at any time.</p>
+          </div>
+
+          <div class="success-actions">
+            <button type="button" id="forgot-back-btn" class="btn-primary">Back to sign in</button>
+            <button type="button" id="resend-reset-btn" class="btn-secondary">Resend reset link</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
