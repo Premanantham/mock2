@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Recipes — CookbookCloud</title>
+  <meta name="description" content="Smart instant recipe search by name, ingredients, category, cooking method, and family member on CookbookCloud.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2512D'/%3E%3Cpath d='M9 11.5C9 10.7 9.7 10 10.5 10H14c1.1 0 2 .9 2 2v10.5c0-.8-.7-1.5-1.5-1.5H10.5c-.8 0-1.5-.7-1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M23 11.5c0-.8-.7-1.5-1.5-1.5H18c-1.1 0-2 .9-2 2v10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5-.7 1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 8.5a3 3 0 0 1 5.6-1.1A2.2 2.2 0 0 1 20.5 9' fill='none' stroke='%23FAF7F2' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home-body">
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" id="toast-icon" aria-hidden="true"></span>
+    <span class="toast-message" id="toast-message"></span>
+    <button type="button" class="toast-close" id="toast-close" aria-label="Dismiss notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="home-header">
+    <div class="home-header-inner home-header-inner--wide">
+      <div class="header-left">
+        <a href="home.html" class="brand-lockup brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <path d="M7.5 13c0-1.1.9-2 2-2H13.5c1.4 0 2.5 1.1 2.5 2.5v11.5c0-1.1-.9-2-2-2H9.5c-1.1 0-2-.9-2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24.5 13c0-1.1-.9-2-2-2H18.5c-1.4 0-2.5 1.1-2.5 2.5v11.5c0-1.1.9-2 2-2h4.5c1.1 0 2-.9 2-2V13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M11 8.8a4.2 4.2 0 0 1 7.6-1.7 3 3 0 0 1 3.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark brand-wordmark--dark">CookbookCloud</span>
+        </a>
+
+        <nav class="app-nav" aria-label="Workspace navigation">
+          <a href="home.html" class="app-nav-link">Dashboard</a>
+          <a href="search.html" class="app-nav-link is-active" aria-current="page">Search</a>
+          <a href="categories.html" class="app-nav-link">Categories</a>
+          <a href="upload.html" class="app-nav-link">Upload</a>
+          <a href="family.html" class="app-nav-link">Family Members</a>
+        </nav>
+      </div>
+
+      <div id="home-user-bar" class="home-user-bar" hidden>
+        <div class="avatar-preview avatar-preview--sm" aria-hidden="true">
+          <span id="nav-avatar-initials" class="avatar-initials">CC</span>
+          <img id="nav-avatar-image" class="avatar-image" alt="Signed-in user avatar" hidden>
+        </div>
+        <div class="nav-user-meta">
+          <span id="nav-user-name" class="nav-user-name"></span>
+          <span id="nav-family-name" class="nav-family-name"></span>
+        </div>
+        <button type="button" id="sign-out-btn" class="btn-secondary btn-sm">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <!-- Authenticated Smart Search Workspace -->
+    <section id="search-view" class="dash-container view-section" aria-labelledby="search-heading" hidden>
+      <!-- Search Hero Panel -->
+      <div class="search-hero">
+        <p class="section-eyebrow" id="search-shelf-eyebrow">Smart Recipe Search</p>
+        <h1 id="search-heading" class="home-title">Find any dish in seconds</h1>
+        <p class="home-subtitle">Search instantly by recipe name, ingredients, category, cooking method, or family member — even mix terms together (like <em>“rosa caramel”</em>).</p>
+
+        <form id="smart-search-form" class="smart-search-bar" role="search" aria-label="Smart recipe search">
+          <div class="dash-search-field smart-search-field">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="smart-query"
+              type="search"
+              class="dash-search-input smart-search-input"
+              placeholder="Try “saffron”, “roasting”, “Rosa”, “Desserts”, or “hibiscus tea”…"
+              aria-label="Search recipes by name, ingredients, category, cooking method, or family member"
+              autocomplete="off"
+            >
+            <button type="button" id="smart-clear-btn" class="search-clear-btn" aria-label="Clear search query" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <button type="submit" class="btn-primary btn-auto smart-search-submit">Search</button>
+        </form>
+
+        <!-- Search Field Scope Chips -->
+        <div id="scope-chips" class="scope-chips" role="group" aria-label="Search within field">
+          <span class="scope-label">Search in:</span>
+          <button type="button" class="filter-pill is-active" data-scope="all" aria-pressed="true">All fields</button>
+          <button type="button" class="filter-pill" data-scope="title" aria-pressed="false">Recipe name</button>
+          <button type="button" class="filter-pill" data-scope="ingredients" aria-pressed="false">Ingredients</button>
+          <button type="button" class="filter-pill" data-scope="category" aria-pressed="false">Category</button>
+          <button type="button" class="filter-pill" data-scope="method" aria-pressed="false">Cooking method</button>
+          <button type="button" class="filter-pill" data-scope="author" aria-pressed="false">Family member</button>
+        </div>
+
+        <!-- Quick Suggestions & Recent Searches -->
+        <div class="search-suggestions-row">
+          <span class="suggestion-label">Try:</span>
+          <div id="suggestion-chips" class="suggestion-chips"></div>
+        </div>
+
+        <div id="recent-searches-row" class="search-suggestions-row" hidden>
+          <span class="suggestion-label">Recent:</span>
+          <div id="recent-search-chips" class="suggestion-chips"></div>
+          <button type="button" id="clear-recent-btn" class="inline-link link-subtle clear-recent-link">Clear</button>
+        </div>
+      </div>
+
+      <!-- Filter Options Toolbar -->
+      <div class="search-filters-card" aria-label="Filter options">
+        <div class="search-filter-group">
+          <label for="filter-category" class="search-filter-label">Category</label>
+          <select id="filter-category" class="field-input field-select search-filter-select">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+
+        <div class="search-filter-group">
+          <label for="filter-method" class="search-filter-label">Cooking method</label>
+          <select id="filter-method" class="field-input field-select search-filter-select">
+            <option value="all">All methods</option>
+          </select>
+        </div>
+
+        <div class="search-filter-group">
+          <label for="filter-author" class="search-filter-label">Family member</label>
+          <select id="filter-author" class="field-input field-select search-filter-select">
+            <option value="all">All family chefs</option>
+          </select>
+        </div>
+
+        <div class="search-filter-group">
+          <label for="filter-time" class="search-filter-label">Total time</label>
+          <select id="filter-time" class="field-input field-select search-filter-select">
+            <option value="all">Any time</option>
+            <option value="30">30 min or less</option>
+            <option value="60">Under 1 hour</option>
+            <option value="61">Over 1 hour</option>
+          </select>
+        </div>
+
+        <div class="search-filter-group search-filter-group--toggle">
+          <label class="checkbox-label" for="filter-fav-only">
+            <input id="filter-fav-only" type="checkbox" class="checkbox-input">
+            <span class="checkbox-box" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            <span>Favourites only</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Active Filter Pills & Results Header -->
+      <div class="results-header">
+        <div class="results-summary-wrap">
+          <h2 id="results-heading" class="dash-section-title">All recipes</h2>
+          <p id="results-count" class="dash-section-sub" aria-live="polite"></p>
+        </div>
+
+        <div class="results-controls">
+          <label for="search-sort" class="sr-only">Sort matching recipes</label>
+          <select id="search-sort" class="role-select dash-sort-select" aria-label="Sort matching recipes">
+            <option value="relevance">Best match</option>
+            <option value="newest">Newest first</option>
+            <option value="quickest">Quickest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="active-filter-pills" class="active-filter-pills" hidden></div>
+
+      <!-- Results Grid -->
+      <div id="search-results-grid" class="recipe-grid"></div>
+
+      <!-- Empty State -->
+      <div id="search-empty" class="empty-state dash-empty-card" hidden>
+        <p class="empty-state-title">No matching recipes found</p>
+        <p id="search-empty-text" class="empty-state-text">Try broadening your search term, changing the search field scope, or clearing a filter.</p>
+        <div class="empty-state-actions">
+          <button type="button" id="empty-reset-all-btn" class="btn-primary btn-sm btn-auto">Clear all filters</button>
+          <a href="home.html" class="btn-secondary btn-sm btn-link">Back to dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signed-out fallback -->
+    <section id="signed-out-view" class="form-container signed-out-card view-section" aria-labelledby="signed-out-heading" hidden>
+      <div class="success-badge success-badge--neutral" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <p class="section-eyebrow">Session Needed</p>
+      <h1 id="signed-out-heading" class="form-title">Sign in to search recipes</h1>
+      <p class="form-subtitle">No active CookbookCloud session was found in this browser.</p>
+      <div class="success-actions">
+        <a href="login.html" class="btn-primary btn-link">Go to sign in</a>
+        <a href="index.html" class="btn-secondary btn-link">Create a family account</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="recipes.js"></script>
+  <script src="search.js"></script>
+</body>
+</html>

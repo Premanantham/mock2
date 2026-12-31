@@ -32,7 +32,6 @@
 
   // Controls
   const quickAddBtn = document.getElementById('quick-add-recipe-btn');
-  const quickPhotoBtn = document.getElementById('quick-photo-recipe-btn');
   const recentAddBtn = document.getElementById('recent-add-btn');
   const emptyAddBtn = document.getElementById('empty-add-btn');
   const searchInput = document.getElementById('recipe-search');
@@ -290,12 +289,21 @@
     kpiCategories.textContent = String(activeCats);
   }
 
+  function populateCategorySelect() {
+    const allCats = recipeStore.getCategories(session);
+    categoryInput.replaceChildren(
+      ...allCats.map((cat) => createEl('option', { value: cat.key }, cat.label))
+    );
+  }
+
   function renderCategories() {
+    const allCats = recipeStore.getCategories(session);
     const items = [
-      { key: 'all', label: 'All recipes', count: state.recipes.length },
-      ...recipeStore.CATEGORIES.map((cat) => ({
+      { key: 'all', label: 'All recipes', icon: 'grid', count: state.recipes.length },
+      ...allCats.map((cat) => ({
         key: cat.key,
         label: cat.label,
+        icon: cat.icon,
         count: state.recipes.filter((r) => r.category === cat.key).length,
       })),
     ];
@@ -309,7 +317,7 @@
         'aria-pressed': String(active),
       });
       const iconWrap = createEl('span', { className: 'category-tile-icon', 'aria-hidden': 'true' });
-      iconWrap.appendChild(createSvg(19, 19, categoryIconShapes(item.key), 1.9));
+      iconWrap.appendChild(createSvg(19, 19, recipeStore.getIconShapes(item.icon), 1.9));
       btn.appendChild(iconWrap);
       btn.appendChild(createEl('span', { className: 'category-tile-label' }, item.label));
       btn.appendChild(createEl('span', { className: 'category-tile-count' }, `${item.count} ${item.count === 1 ? 'dish' : 'dishes'}`));
@@ -331,8 +339,10 @@
     if (recipe.imageUrl) {
       media.appendChild(createEl('img', { className: 'recipe-card-img', src: recipe.imageUrl, alt: recipe.title, loading: 'lazy' }));
     } else {
-      const ph = createEl('div', { className: 'recipe-card-placeholder', 'aria-hidden': 'true' });
-      ph.appendChild(createSvg(28, 28, categoryIconShapes(recipe.category), 1.7));
+      const meta = recipeStore.getCategoryMeta(session, recipe.category);
+      const ph = createEl('div', { className: `recipe-card-placeholder cat-placeholder--${meta.color || 'sage'}`, 'aria-hidden': 'true' });
+      ph.appendChild(createSvg(34, 34, recipeStore.getIconShapes(meta.icon), 1.7));
+      ph.appendChild(createEl('span', { className: 'placeholder-label' }, meta.label));
       media.appendChild(ph);
     }
 
@@ -366,9 +376,9 @@
     });
     media.appendChild(heartBtn);
 
+    const recipeUrl = `recipe.html?id=${encodeURIComponent(recipe.id)}`;
     const body = createEl('div', { className: 'recipe-card-body' });
-    const openBtn = createEl('button', { type: 'button', className: 'recipe-title-btn' }, recipe.title);
-    openBtn.addEventListener('click', () => openRecipeDetail(recipe.id, openBtn));
+    const openBtn = createEl('a', { href: recipeUrl, className: 'recipe-title-btn recipe-title-link' }, recipe.title);
     body.appendChild(openBtn);
     body.appendChild(createEl('p', { className: 'recipe-card-summary' }, recipe.summary || 'A cherished family recipe ready to cook.'));
 
@@ -383,14 +393,15 @@
 
     const dateLine = createEl('div', { className: 'recipe-card-foot' });
     dateLine.appendChild(createEl('span', { className: 'recipe-meta-date' }, `Added ${recipeStore.formatShortDate(recipe.addedAt)}`));
-    const viewBtn = createEl('button', { type: 'button', className: 'recipe-view-link' }, 'View recipe →');
-    viewBtn.addEventListener('click', () => openRecipeDetail(recipe.id, viewBtn));
+    const viewBtn = createEl('a', { href: recipeUrl, className: 'recipe-view-link' }, 'View recipe →');
     dateLine.appendChild(viewBtn);
 
     body.appendChild(meta);
     body.appendChild(dateLine);
 
-    media.addEventListener('click', () => openRecipeDetail(recipe.id, openBtn));
+    media.addEventListener('click', () => {
+      window.location.assign(recipeUrl);
+    });
 
     card.appendChild(media);
     card.appendChild(body);
@@ -579,6 +590,7 @@
   }
 
   function openAddRecipeModal(triggerEl, focusPhoto = false) {
+    populateCategorySelect();
     addForm.reset();
     servingsInput.value = '4';
     clearNewPhoto();
@@ -685,13 +697,19 @@
      Filter, Search & Utility Events
   ------------------------------------------------------------ */
   quickAddBtn.addEventListener('click', () => openAddRecipeModal(quickAddBtn, false));
-  quickPhotoBtn.addEventListener('click', () => openAddRecipeModal(quickPhotoBtn, true));
   recentAddBtn.addEventListener('click', () => openAddRecipeModal(recentAddBtn, false));
   emptyAddBtn.addEventListener('click', () => openAddRecipeModal(emptyAddBtn, false));
 
   searchInput.addEventListener('input', () => {
     state.search = searchInput.value;
     render();
+  });
+
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && searchInput.value.trim()) {
+      event.preventDefault();
+      window.location.assign(`search.html?q=${encodeURIComponent(searchInput.value.trim())}`);
+    }
   });
 
   clearSearchBtn.addEventListener('click', () => {
@@ -753,9 +771,7 @@
   sessionModePill.textContent = session.remembered ? 'Remembered on this device' : 'This session only';
 
   // Populate category select inside Add Recipe modal
-  recipeStore.CATEGORIES.forEach((cat) => {
-    categoryInput.appendChild(createEl('option', { value: cat.key }, cat.label));
-  });
+  populateCategorySelect();
 
   state.recipes = recipeStore.loadRecipes(session);
   render();

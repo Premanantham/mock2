@@ -21,4 +21,10 @@ git_add_.
 git_commit_-m_[LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT][LSHIFT]''[LEFT]commit
 git_push
 [LWIN][LEFT][RSHIFT]
-/comm
+/commh[BACKSPACE]git_push
+git_pi[BACKSPACE][BACKSPACE]init
+git_add_.
+git_commit_-m_[LSHIFT]''[LEFT]commit
+git_push
+
+[LEFT][LWIN][LWIN][LEFT]
