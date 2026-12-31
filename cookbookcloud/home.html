@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Kitchen — CookbookCloud</title>
-  <meta name="description" content="Your CookbookCloud family kitchen home.">
+  <title>Home Dashboard — CookbookCloud</title>
+  <meta name="description" content="Browse family recipes, favourite dishes, categories, and add new recipe cards on CookbookCloud.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2512D'/%3E%3Cpath d='M9 11.5C9 10.7 9.7 10 10.5 10H14c1.1 0 2 .9 2 2v10.5c0-.8-.7-1.5-1.5-1.5H10.5c-.8 0-1.5-.7-1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M23 11.5c0-.8-.7-1.5-1.5-1.5H18c-1.1 0-2 .9-2 2v10.5c0-.8.7-1.5 1.5-1.5h4c.8 0 1.5-.7 1.5-1.5v-8Z' fill='none' stroke='%23FAF7F2' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 8.5a3 3 0 0 1 5.6-1.1A2.2 2.2 0 0 1 20.5 9' fill='none' stroke='%23FAF7F2' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,8 +12,21 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home-body">
+  <!-- Toast notification (supports optional Undo action) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span class="toast-icon" id="toast-icon" aria-hidden="true"></span>
+    <span class="toast-message" id="toast-message"></span>
+    <button type="button" id="toast-action" class="toast-action" hidden></button>
+    <button type="button" class="toast-close" id="toast-close" aria-label="Dismiss notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Navigation Bar -->
   <header class="home-header">
-    <div class="home-header-inner">
+    <div class="home-header-inner home-header-inner--wide">
       <div class="header-left">
         <a href="home.html" class="brand-lockup brand-link">
           <span class="brand-mark" aria-hidden="true">
@@ -27,7 +40,9 @@
         </a>
 
         <nav class="app-nav" aria-label="Workspace navigation">
-          <a href="home.html" class="app-nav-link is-active" aria-current="page">Kitchen Home</a>
+          <a href="home.html" class="app-nav-link is-active" aria-current="page">Dashboard</a>
+          <a href="#all-recipes-section" class="app-nav-link">Recipes</a>
+          <a href="#favourites-section" class="app-nav-link">Favourites</a>
           <a href="family.html" class="app-nav-link">Family Members</a>
         </nav>
       </div>
@@ -47,71 +62,203 @@
   </header>
 
   <main class="home-main">
-    <!-- Authenticated Kitchen View -->
-    <section id="kitchen-view" class="home-container view-section" aria-labelledby="kitchen-heading" hidden>
-      <div class="home-welcome-card">
-        <div class="home-welcome-copy">
+    <!-- Authenticated Home Dashboard -->
+    <section id="kitchen-view" class="dash-container view-section" aria-labelledby="kitchen-heading" hidden>
+      <!-- Hero Welcome & Quick Actions -->
+      <div class="dash-hero">
+        <div class="dash-hero-copy">
           <div class="home-badges">
-            <span class="status-pill status-pill--success">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-              Signed in
-            </span>
+            <span class="status-pill status-pill--family" id="kitchen-family-pill"></span>
             <span id="session-mode-pill" class="status-pill"></span>
           </div>
           <h1 id="kitchen-heading" class="home-title">Welcome back!</h1>
-          <p id="kitchen-subtitle" class="home-subtitle"></p>
-          <p id="kitchen-email" class="home-email"></p>
+          <p class="home-subtitle">Browse treasured dishes, revisit recent additions, and keep your shared kitchen shelf growing.</p>
         </div>
 
-        <div class="home-family-tag">
-          <span class="home-family-label">Active family shelf</span>
-          <strong id="kitchen-family" class="home-family-value"></strong>
-        </div>
-      </div>
-
-      <div class="shelf-grid" aria-label="Kitchen overview">
-        <article class="shelf-card">
-          <span class="shelf-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        <div class="dash-quick-actions" aria-label="Quick actions">
+          <button type="button" id="quick-add-recipe-btn" class="btn-primary btn-auto">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
-          </span>
-          <h2>Recipe Shelf</h2>
-          <p>Ready for your handwritten cards, holiday favorites, and weeknight staples.</p>
-        </article>
-
-        <article class="shelf-card">
-          <span class="shelf-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <span>Add recipe</span>
+          </button>
+          <button type="button" id="quick-photo-recipe-btn" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="3"/>
               <circle cx="9" cy="9" r="2"/>
               <path d="m21 15-3.5-3.5L7 21"/>
             </svg>
-          </span>
-          <h2>Photo Cards</h2>
-          <p>Keep original notes and family dish snapshots neatly organized together.</p>
-        </article>
-
-        <article class="shelf-card">
-          <span class="shelf-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <span>Add photo card</span>
+          </button>
+          <a href="family.html" class="btn-secondary btn-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
               <circle cx="9" cy="7" r="4"/>
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
             </svg>
-          </span>
-          <h2>Family Access</h2>
-          <p>Private to your household — invite relatives whenever you’re ready to share.</p>
-        </article>
+            <span>Invite relative</span>
+          </a>
+        </div>
       </div>
 
-      <div class="home-actions">
-        <a href="family.html" class="btn-primary btn-link btn-auto">Manage family members</a>
-        <a href="index.html" class="btn-secondary">Register another member</a>
-        <button type="button" id="sign-out-secondary-btn" class="btn-ghost">Sign out of this device</button>
+      <!-- KPI Summary Strip -->
+      <div class="stat-strip dash-stats" aria-label="Cookbook overview">
+        <a href="#all-recipes-section" class="stat-card stat-card--link">
+          <div class="stat-card-top">
+            <span class="stat-label">Total recipes</span>
+            <span class="stat-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              </svg>
+            </span>
+          </div>
+          <strong id="kpi-total-recipes" class="stat-value">0</strong>
+          <span class="stat-sub">Saved on your shelf</span>
+        </a>
+
+        <a href="family.html" class="stat-card stat-card--link">
+          <div class="stat-card-top">
+            <span class="stat-label">Family members</span>
+            <span class="stat-icon stat-icon--teal" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+          </div>
+          <strong id="kpi-family-members" class="stat-value">0</strong>
+          <span id="kpi-family-sub" class="stat-sub">Manage roles →</span>
+        </a>
+
+        <a href="#favourites-section" class="stat-card stat-card--link">
+          <div class="stat-card-top">
+            <span class="stat-label">Favourite dishes</span>
+            <span class="stat-icon stat-icon--heart" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+            </span>
+          </div>
+          <strong id="kpi-favourites" class="stat-value">0</strong>
+          <span class="stat-sub">Hearted by family</span>
+        </a>
+
+        <a href="#categories-section" class="stat-card stat-card--link">
+          <div class="stat-card-top">
+            <span class="stat-label">Recipe categories</span>
+            <span class="stat-icon stat-icon--sage" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </span>
+          </div>
+          <strong id="kpi-categories" class="stat-value">0</strong>
+          <span class="stat-sub">Active collections</span>
+        </a>
+      </div>
+
+      <!-- Search & Sort Control Bar -->
+      <div class="dash-search-bar" role="search" aria-label="Search recipes">
+        <div class="dash-search-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            id="recipe-search"
+            type="search"
+            class="dash-search-input"
+            placeholder="Search recipes, ingredients, or family chef…"
+            aria-label="Search recipes by title, ingredient, category, or author"
+          >
+          <button type="button" id="clear-search-btn" class="search-clear-btn" aria-label="Clear search" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="dash-sort-wrap">
+          <label for="recipe-sort" class="sr-only">Sort recipes</label>
+          <select id="recipe-sort" class="role-select dash-sort-select" aria-label="Sort recipes">
+            <option value="newest">Newest first</option>
+            <option value="title">Title A–Z</option>
+            <option value="favourites">Favourites first</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Recipe Categories -->
+      <section id="categories-section" class="dash-section" aria-labelledby="categories-heading">
+        <div class="dash-section-head">
+          <div>
+            <h2 id="categories-heading" class="dash-section-title">Recipe categories</h2>
+            <p class="dash-section-sub">Filter your shelf by dish style.</p>
+          </div>
+          <button type="button" id="reset-category-btn" class="inline-link link-subtle" hidden>Show all categories</button>
+        </div>
+        <div id="category-grid" class="category-grid" role="group" aria-label="Filter recipes by category"></div>
+      </section>
+
+      <!-- Recently Added Recipes -->
+      <section id="recent-section" class="dash-section" aria-labelledby="recent-heading">
+        <div class="dash-section-head">
+          <div>
+            <h2 id="recent-heading" class="dash-section-title">Recently added</h2>
+            <p class="dash-section-sub">The latest dishes shared with your family.</p>
+          </div>
+          <button type="button" id="recent-add-btn" class="inline-link link-subtle">+ Add new</button>
+        </div>
+        <div id="recent-grid" class="recipe-grid"></div>
+      </section>
+
+      <!-- Favourite Dishes -->
+      <section id="favourites-section" class="dash-section" aria-labelledby="favourites-heading">
+        <div class="dash-section-head">
+          <div>
+            <h2 id="favourites-heading" class="dash-section-title">Favourite dishes</h2>
+            <p class="dash-section-sub">Hearted staples your household comes back to again and again.</p>
+          </div>
+          <span id="favourites-count-label" class="section-count-pill">0 dishes</span>
+        </div>
+        <div id="favourites-grid" class="recipe-grid"></div>
+        <div id="favourites-empty" class="dash-empty-inline" hidden>
+          <p>No favourite dishes yet — tap the heart icon on any recipe card to pin it here.</p>
+        </div>
+      </section>
+
+      <!-- All / Filtered Recipes -->
+      <section id="all-recipes-section" class="dash-section" aria-labelledby="all-recipes-heading">
+        <div class="dash-section-head">
+          <div>
+            <h2 id="all-recipes-heading" class="dash-section-title">All recipes</h2>
+            <p id="all-recipes-sub" class="dash-section-sub">Every dish saved in your family cookbook.</p>
+          </div>
+          <button type="button" id="clear-all-filters-btn" class="btn-secondary btn-sm" hidden>Clear filters</button>
+        </div>
+
+        <div id="all-recipes-grid" class="recipe-grid"></div>
+
+        <div id="recipes-empty" class="empty-state dash-empty-card" hidden>
+          <p class="empty-state-title">No matching recipes found</p>
+          <p class="empty-state-text">Try another search term, switch category, or add this dish to your cookbook.</p>
+          <div class="empty-state-actions">
+            <button type="button" id="empty-clear-btn" class="btn-secondary btn-sm">Clear filters</button>
+            <button type="button" id="empty-add-btn" class="btn-primary btn-sm btn-auto">+ Add recipe</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="family-footer-bar">
+        <p class="privacy-note">Local demo — recipes, photos, and favourites are stored in this browser for your family shelf.</p>
+        <button type="button" id="reset-recipes-btn" class="inline-link link-subtle">Reset sample recipes</button>
       </div>
     </section>
 
@@ -124,7 +271,7 @@
         </svg>
       </div>
       <p class="section-eyebrow">Session Needed</p>
-      <h1 id="signed-out-heading" class="form-title">Sign in to view your kitchen</h1>
+      <h1 id="signed-out-heading" class="form-title">Sign in to view your dashboard</h1>
       <p class="form-subtitle">No active CookbookCloud session was found in this browser.</p>
       <div class="success-actions">
         <a href="login.html" class="btn-primary btn-link">Go to sign in</a>
@@ -133,7 +280,161 @@
     </section>
   </main>
 
+  <!-- Add Recipe Modal -->
+  <div id="add-recipe-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-recipe-title" hidden>
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <div>
+          <p class="section-eyebrow">New Recipe Card</p>
+          <h2 id="add-recipe-title" class="modal-title">Add a recipe to your shelf</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="add-recipe-modal" aria-label="Close add recipe dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="add-recipe-form" class="modal-body reg-form" novalidate>
+        <!-- Photo picker -->
+        <div class="field-group">
+          <div class="label-row">
+            <label for="recipe-photo-input" class="field-label">Dish or recipe card photo</label>
+            <span class="optional-tag">Optional</span>
+          </div>
+          <div class="recipe-photo-picker">
+            <div class="recipe-photo-thumb" id="recipe-photo-thumb">
+              <span id="recipe-photo-placeholder" class="recipe-photo-placeholder">No photo yet</span>
+              <img id="recipe-photo-preview" class="recipe-photo-img" alt="Selected recipe preview" hidden>
+            </div>
+            <div class="recipe-photo-controls">
+              <button type="button" id="recipe-photo-btn" class="btn-secondary btn-sm">Choose image</button>
+              <button type="button" id="recipe-photo-remove" class="btn-ghost btn-sm" hidden>Remove</button>
+              <p class="field-hint">JPG, PNG, or WebP · Max 3 MB</p>
+            </div>
+            <input id="recipe-photo-input" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <p id="recipe-photo-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="recipe-title-input" class="field-label">Recipe title <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="recipe-title-input" type="text" class="field-input" maxlength="80" placeholder="e.g., Lemon Herb Roast Chicken" aria-required="true" aria-describedby="recipe-title-error">
+            <p id="recipe-title-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="field-group">
+            <label for="recipe-category-input" class="field-label">Category <span class="req-mark" aria-hidden="true">*</span></label>
+            <select id="recipe-category-input" class="field-input field-select"></select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="recipe-time-input" class="field-label">Prep &amp; cook time <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="recipe-time-input" type="text" class="field-input" maxlength="32" placeholder="e.g., 40 min" aria-required="true" aria-describedby="recipe-time-error">
+            <p id="recipe-time-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <div class="field-group">
+            <label for="recipe-servings-input" class="field-label">Servings</label>
+            <input id="recipe-servings-input" type="number" class="field-input" min="1" max="40" value="4">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="recipe-summary-input" class="field-label">Short description</label>
+            <span class="optional-tag">Optional</span>
+          </div>
+          <input id="recipe-summary-input" type="text" class="field-input" maxlength="160" placeholder="One warm line about this dish…">
+        </div>
+
+        <div class="field-group">
+          <label for="recipe-ingredients-input" class="field-label">Ingredients (one per line) <span class="req-mark" aria-hidden="true">*</span></label>
+          <textarea id="recipe-ingredients-input" class="field-input field-textarea" rows="3" placeholder="2 cups all-purpose flour&#10;1 tsp sea salt&#10;3 tbsp olive oil" aria-required="true" aria-describedby="recipe-ingredients-error"></textarea>
+          <p id="recipe-ingredients-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-group">
+          <label for="recipe-steps-input" class="field-label">Preparation steps (one per line) <span class="req-mark" aria-hidden="true">*</span></label>
+          <textarea id="recipe-steps-input" class="field-input field-textarea" rows="3" placeholder="Preheat the oven to 190°C.&#10;Whisk ingredients until smooth.&#10;Bake until golden brown." aria-required="true" aria-describedby="recipe-steps-error"></textarea>
+          <p id="recipe-steps-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="recipe-notes-input" class="field-label">Family memory note</label>
+            <span class="optional-tag">Optional</span>
+          </div>
+          <input id="recipe-notes-input" type="text" class="field-input" maxlength="200" placeholder="e.g., Grandma always served this warm with butter.">
+        </div>
+
+        <label class="checkbox-label" for="recipe-fav-input">
+          <input id="recipe-fav-input" type="checkbox" class="checkbox-input">
+          <span class="checkbox-box" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </span>
+          <span>Save to Favourite dishes</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="add-recipe-modal">Cancel</button>
+          <button type="submit" id="save-recipe-btn" class="btn-primary btn-auto">Save recipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipe-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="modal-dialog modal-dialog--wide modal-dialog--detail">
+      <div class="detail-media">
+        <img id="detail-image" class="detail-image" alt="" hidden>
+        <div id="detail-placeholder" class="detail-image-placeholder" aria-hidden="true"></div>
+        <button type="button" class="detail-close-btn" data-close-modal="recipe-detail-modal" aria-label="Close recipe details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <span id="detail-category" class="recipe-category-badge detail-category-badge"></span>
+      </div>
+
+      <div class="modal-body detail-body">
+        <h2 id="detail-title" class="detail-title"></h2>
+        <p id="detail-meta" class="detail-meta"></p>
+        <p id="detail-summary" class="detail-summary"></p>
+
+        <div class="detail-columns">
+          <div class="detail-col">
+            <h3 class="detail-subheading">Ingredients</h3>
+            <ul id="detail-ingredients" class="detail-ingredients"></ul>
+          </div>
+          <div class="detail-col">
+            <h3 class="detail-subheading">Steps</h3>
+            <ol id="detail-steps" class="detail-steps"></ol>
+          </div>
+        </div>
+
+        <div id="detail-notes-box" class="detail-note-box" hidden>
+          <strong class="detail-note-label">Family memory</strong>
+          <p id="detail-notes" class="detail-note-text"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer detail-footer">
+        <button type="button" id="detail-delete-btn" class="btn-ghost btn-sm">Delete recipe</button>
+        <div class="detail-footer-right">
+          <button type="button" id="detail-fav-btn" class="btn-secondary btn-sm"></button>
+          <button type="button" class="btn-primary btn-sm btn-auto" data-close-modal="recipe-detail-modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="auth.js"></script>
+  <script src="recipes.js"></script>
   <script src="home.js"></script>
 </body>
 </html>
